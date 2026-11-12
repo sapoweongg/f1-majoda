@@ -56,6 +56,8 @@ Para probar la interfaz en vivo sin pagar, pon `OPENF1_LIVE_SESSION_KEY` con una
 
 Todas las respuestas se guardan en la caché de datos de Next.js (compartida entre visitantes en Vercel): temporadas cerradas 30 días, temporada actual 5 minutos, datos en vivo unos segundos.
 
+El modelo entidad-relación de todos estos datos (Jolpica, OpenF1 y la base de datos propia en Supabase) está en [`docs/modelo-er.md`](docs/modelo-er.md).
+
 ### Datos estáticos
 
 - `src/data/circuits.json`: trazados adaptados de [julesr0y/f1-circuits-svg](https://github.com/julesr0y/f1-circuits-svg) (CC BY 4.0, © ROY Jules), cruzados con los circuitos de Jolpica. Regenerar: `git clone --depth 1 https://github.com/julesr0y/f1-circuits-svg .tmp/c && npm run data:circuits`.
