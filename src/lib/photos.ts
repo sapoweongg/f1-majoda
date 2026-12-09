@@ -6,6 +6,7 @@ import { getWikiImages } from "./api/wikimedia";
 import { driverHeadshot, largeHeadshot, OFFICIAL_MEDIA } from "./media";
 import { OPENF1_FIRST_SEASON } from "./mapping";
 import { constructorIdFromOpenF1, teamStyle } from "./teams";
+import { driverWikiUrl } from "./wikidata";
 
 export type Photo = {
   src: string;
@@ -139,9 +140,11 @@ export async function getDriverPhotos(
   }
   // Los que siguen sin foto: Wikimedia en una sola consulta agrupada
   if (missing.length) {
-    const wiki = await getWikiImages(missing.map((d) => d.url ?? ""));
+    // Con el artículo correcto aunque Jolpica enlace a una página de desambiguación
+    const wiki = await getWikiImages(missing.map((d) => driverWikiUrl(d) ?? ""));
     for (const d of missing) {
-      const w = d.url ? wiki.get(d.url) : undefined;
+      const url = driverWikiUrl(d);
+      const w = url ? wiki.get(url) : undefined;
       if (w) out[d.driverId] = { src: w.src, cutout: false, credit: w.credit, creditUrl: w.filePage };
     }
   }

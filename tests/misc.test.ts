@@ -7,6 +7,7 @@ import { isPole } from "@/lib/poles";
 import { buildDuel, buildFieldLead } from "@/lib/duel";
 import { seasonFinished } from "@/lib/champions";
 import deaths from "@/data/deaths.json";
+import { driverWikiUrl } from "@/lib/wikidata";
 import radios2021 from "@/data/duel2021-radios.json";
 import { commonsSrcSet } from "@/lib/api/wikimedia";
 import { driverFinals, teamFinals } from "@/lib/standings";
@@ -556,5 +557,13 @@ describe("fechas de fallecimiento", () => {
     expect(all.georges_berger).toBe("1967-08-23");
     expect(all.ecclestone).toBeUndefined();
     expect(all.max_verstappen).toBeUndefined();
+  });
+
+  it("usa el artículo del piloto cuando Jolpica enlaza a una desambiguación", () => {
+    expect(driverWikiUrl({ driverId: "brooks", url: "http://en.wikipedia.org/wiki/Tony_Brooks" })).toBe(
+      "https://en.wikipedia.org/wiki/Tony_Brooks_(racing_driver)",
+    );
+    const senna = "http://en.wikipedia.org/wiki/Ayrton_Senna";
+    expect(driverWikiUrl({ driverId: "senna", url: senna })).toBe(senna);
   });
 });

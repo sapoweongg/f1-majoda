@@ -5,7 +5,7 @@ import { getFormatter, getTranslations, setRequestLocale } from "next-intl/serve
 import { Link } from "@/i18n/navigation";
 import { driverStory } from "@/content/drivers";
 import { getChampions } from "@/lib/champions";
-import { deathDate } from "@/lib/deaths";
+import { deathDate } from "@/lib/wikidata";
 import { getDriver, getDriverCareerResults, getDriverCareerSprints, getDriverSeasonStanding, type Race } from "@/lib/api/jolpica";
 import { nationalityToIso } from "@/lib/countries";
 import { age, cn, num } from "@/lib/format";

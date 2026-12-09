@@ -1,11 +1,13 @@
-// Genera src/data/deaths.json: la fecha de fallecimiento de los pilotos que ya han muerto, para que la
-// ficha muestre "Falleció el …, a los N años" en lugar de una edad de más de 100 años. Jolpica no la
-// tiene: se toma de Wikidata a partir del artículo de Wikipedia que enlaza Jolpica.
+// Datos de los pilotos que Jolpica no tiene o tiene mal, a partir del artículo de Wikipedia que enlaza:
+// - src/data/deaths.json: fecha de fallecimiento, para que la ficha muestre "Falleció el …, a los N
+//   años" en lugar de una edad de más de 100 años. Valor: "AAAA-MM-DD", o "AAAA" si solo se sabe el año.
+// - src/data/wiki-links.json: el artículo correcto de los pilotos cuyo enlace en Jolpica lleva a una
+//   página de desambiguación ("Jean Lucas may refer to…"). Sin él se quedan sin foto de Commons.
+// Pasos:
 //   1. Jolpica: todos los pilotos (id, fecha de nacimiento y enlace a Wikipedia).
-//   2. Wikipedia: el elemento de Wikidata de cada artículo (siguiendo redirecciones), 50 por consulta.
+//   2. Wikipedia: el elemento de Wikidata de cada artículo (siguiendo redirecciones y desambiguaciones).
 //   3. Wikidata (SPARQL): fecha de fallecimiento (P570) y su precisión.
-// Valor: "AAAA-MM-DD" si se conoce el día; "AAAA" si solo se conoce el año.
-// Uso: node scripts/build-deaths.mjs
+// Uso: node scripts/build-wikidata.mjs
 import { writeFileSync } from "node:fs";
 
 const UA = { "user-agent": "F1Majoda/1.0 (sitio de fans sin fines comerciales)" };
@@ -108,6 +110,8 @@ const dis = [...first.values()].filter((r) => r.disambiguation).map((r) => r.tit
 const targets = await driverLinks(dis);
 const second = await resolve([...new Set(targets.values())]);
 let fixed = 0;
+const links = {}; // driverId → artículo correcto (solo los que enlazan a una desambiguación)
+const articleUrl = (title) => `https://en.wikipedia.org/wiki/${encodeURIComponent(title.replaceAll(" ", "_"))}`;
 for (const [title, ids] of byTitle) {
   const r = first.get(title);
   if (!r) continue;
@@ -115,11 +119,17 @@ for (const [title, ids] of byTitle) {
   if (r.disambiguation) {
     const t = second.get(targets.get(r.title));
     q = t && !t.disambiguation ? t.qid : undefined;
-    if (q) fixed++;
-    else console.warn(`  sin resolver: ${title} (desambiguación)`);
+    if (q) {
+      fixed++;
+      for (const id of ids) links[id] = articleUrl(t.title);
+    } else console.warn(`  sin resolver: ${title} (desambiguación)`);
   }
   if (q) for (const id of ids) qidOf.set(id, q);
 }
+writeFileSync(
+  "src/data/wiki-links.json",
+  JSON.stringify(Object.fromEntries(Object.entries(links).sort(([a], [b]) => a.localeCompare(b))), null, 1) + "\n",
+);
 console.log(`${dis.length} enlaces a desambiguaciones, ${fixed} resueltos`);
 console.log(`${qidOf.size} con elemento de Wikidata`);
 
