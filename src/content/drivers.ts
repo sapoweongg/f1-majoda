@@ -146,19 +146,19 @@ const STORIES: Record<string, Record<"es" | "en", DriverStory>> = {
   },
   antonelli: {
     es: {
-      tagline: "El elegido de Mercedes para tomar el relevo de Hamilton.",
+      tagline: "Campeón del mundo en 2026, el más joven de la historia.",
       born: "Bolonia, Italia",
       text: [
         "Hijo de Marco Antonelli, dueño de un equipo de carreras, entró de niño en el programa de jóvenes de Mercedes. Arrasó en las categorías inferiores —campeón de la Fórmula 4 italiana y alemana en 2022 y de la Fórmula Regional europea en 2023— y Mercedes le hizo saltarse la Fórmula 3 para correr la Fórmula 2 en 2024.",
-        "Con 18 años heredó el asiento de Lewis Hamilton en 2025. Ese año fue el piloto más joven en salir desde la pole en una sesión de F1 (el sprint de Miami) y subió a su primer podio en Canadá. En 2026 llegó su primera victoria, en China.",
+        "Con 18 años heredó el asiento de Lewis Hamilton en 2025. Ese año fue el piloto más joven en salir desde la pole en una sesión de F1 (el sprint de Miami) y subió a su primer podio en Canadá. En 2026 llegó su primera victoria, en China, y ganó diez carreras: se proclamó campeón en México con 20 años, el más joven de la historia y el primer italiano desde Alberto Ascari en 1953.",
       ],
     },
     en: {
-      tagline: "The driver Mercedes chose to succeed Hamilton.",
+      tagline: "2026 world champion, the youngest in history.",
       born: "Bologna, Italy",
       text: [
         "The son of Marco Antonelli, who runs a racing team, he joined the Mercedes junior programme as a child. He swept through the junior ranks —Italian and German Formula 4 champion in 2022 and Formula Regional European champion in 2023— and Mercedes had him skip Formula 3 to race in Formula 2 in 2024.",
-        "Aged 18, he inherited Lewis Hamilton's seat in 2025. That year he became the youngest driver to start from pole in an F1 session (the Miami sprint) and took his first podium in Canada. His first win came in China in 2026.",
+        "Aged 18, he inherited Lewis Hamilton's seat in 2025. That year he became the youngest driver to start from pole in an F1 session (the Miami sprint) and took his first podium in Canada. His first win came in China in 2026, and he won ten races that year: he clinched the title in Mexico aged 20, the youngest champion in history and the first Italian since Alberto Ascari in 1953.",
       ],
     },
   },

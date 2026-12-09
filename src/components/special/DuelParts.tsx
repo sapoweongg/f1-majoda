@@ -3,7 +3,7 @@ import { Crown, Equal, Timer } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { trackShape } from "@/lib/circuits";
 import { countryToIso } from "@/lib/countries";
-import type { DuelRound, DuelSide } from "@/lib/duel";
+import type { DuelRound, DuelSide, FieldLead } from "@/lib/duel";
 import { cn } from "@/lib/format";
 import { gpName, gpPlace } from "@/lib/gp-names";
 import { TrackOutline } from "@/components/track/TrackOutline";
@@ -48,9 +48,25 @@ function CardTrack({ circuitId, season, highlight, accent }: { circuitId: string
   );
 }
 
-/** Carrera a carrera desde el lado del protagonista, con el resultado del rival en pequeño. */
-export function DuelRaceGrid({ rounds, theme, locale, labels }: { rounds: DuelRound[]; theme: DuelTheme & { me: "a" | "b" }; locale: string; labels: GridLabels }) {
+/**
+ * Carrera a carrera desde el lado del protagonista, con el resultado del rival en pequeño. La corona marca
+ * que lideraba el Mundial: frente al rival del duelo o, si se pasa `lead`, frente a todo el campeonato.
+ */
+export function DuelRaceGrid({
+  rounds,
+  theme,
+  locale,
+  labels,
+  lead,
+}: {
+  rounds: DuelRound[];
+  theme: DuelTheme & { me: "a" | "b" };
+  locale: string;
+  labels: GridLabels;
+  lead?: FieldLead[];
+}) {
   const { accent, surface, me, season } = theme;
+  const fieldLead = lead && new Map(lead.map((l) => [l.round, l.me - l.rival]));
   const rival = me === "a" ? theme.b : theme.a;
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
@@ -58,7 +74,7 @@ export function DuelRaceGrid({ rounds, theme, locale, labels }: { rounds: DuelRo
         const mine = r[me];
         const theirs = r[me === "a" ? "b" : "a"];
         const win = mine.position === 1;
-        const lead = leadOf(r, me);
+        const lead = fieldLead?.get(r.round) ?? leadOf(r, me);
         return (
           <Link
             key={r.round}

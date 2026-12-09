@@ -30,7 +30,8 @@ Comandos: `npm run dev`, `npm test`, `npm run lint`, `npm run typecheck`, `npm r
 
 ## Datos (src/lib/api)
 
-- **Jolpica-F1** (`jolpica.ts`): calendario, resultados y clasificaciones desde 1950. Límite 4 req/s y 500 req/h. Las clasificaciones históricas exigen la temporada en la URL (no hay "todas a la vez"); los campeones 1950–2025 están en `src/data/champions.json` (`scripts/build-champions.mjs`) y el índice de pilotos del buscador de `/drivers` en `src/data/drivers.json` (`scripts/build-drivers.mjs`; las temporadas posteriores a `through` se suman en tiempo real en `src/lib/drivers.ts`). Las clasificaciones finales de todas las temporadas cerradas, por piloto y por equipo, están en `src/data/standings.json` (`scripts/build-standings.mjs`, leído con `src/lib/standings.ts`): las fichas solo piden a la API las posteriores.
+- **Jolpica-F1** (`jolpica.ts`): calendario, resultados y clasificaciones desde 1950. Límite 4 req/s y 500 req/h.
+  - Desde diciembre de 2026 responde **403 al User-Agent por defecto de Node** ("node"). `fetcher.ts` manda `USER_AGENT` ("F1Majoda/1.0 …") a todas las APIs, y los scripts también. Las clasificaciones históricas exigen la temporada en la URL (no hay "todas a la vez"); los campeones 1950–2025 están en `src/data/champions.json` (`scripts/build-champions.mjs`) y el índice de pilotos del buscador de `/drivers` en `src/data/drivers.json` (`scripts/build-drivers.mjs`; las temporadas posteriores a `through` se suman en tiempo real en `src/lib/drivers.ts`). Las clasificaciones finales de todas las temporadas cerradas, por piloto y por equipo, están en `src/data/standings.json` (`scripts/build-standings.mjs`, leído con `src/lib/standings.ts`): las fichas solo piden a la API las posteriores.
   - Las clasificaciones (qualifying) solo existen desde 1994, con huecos hasta 2002, y el filtro `/qualifying/1` devuelve filas que no son P1. Por eso las **poles se cuentan con la parrilla** (`isPole` en `src/lib/poles.ts`), que coincide con las cifras oficiales, y el cara a cara en clasificación usa la parrilla cuando falta la clasificación.
   - En 9 carreras de 1951–1964 hay dos pilotos con `grid` 1: en los años 50 se cambiaban de coche en carrera y el que se subía al del poleman hereda su salida (más un error en Monza 1952 con Moss). `isPole` mira todas las filas del piloto (cuenta la pole aunque ganara con otro coche, como Fangio) y descarta esas herencias: Fangio 29, Moss 16, Castellotti 1.
 - **OpenF1** (`openf1.ts`): datos desde 2023 (telemetría, neumáticos, clima, radios, fotos de pilotos). Responde **404 cuando no hay resultados** → se trata como lista vacía. Los datos de una sesión se piden con la sesión (`SessionRef`, clave y hora de fin): hasta 3 h después del final se guardan 2 minutos en una entrada "provisional" y luego un día en otra "final". Tienen que ser entradas distintas porque Next decide si una entrada caducó con el tiempo de quien la pide. El tiempo real es de pago: se activa con `OPENF1_USERNAME/PASSWORD`; sin eso `/live` muestra la repetición de la última carrera.
@@ -65,6 +66,12 @@ Todo pasa por `src/lib/media.ts`: fotos, coches, logos y retratos de cuerpo ente
   - Los puntos cuentan los 11 mejores resultados, como en el reglamento de 1989 (`bestOf: 11`). Prost sumó 81, pero le contaron 76.
   - Fotos de Commons de Imola y Spa 1989 (madagascarica, Gabriele y una de dominio público). Sin radios: no hay archivo de 1989.
   - Se enlaza desde el 1989 de las fichas de Senna y de Prost.
+- **`/antonelli-2026`**: Kimi Antonelli, campeón 2026, con su historia completa (9 dic 2026).
+  - Negro verdoso `#071211`, acento turquesa `#00d7b6`, tricolor italiana y un 12 gigante. Colores de datos validados: Antonelli `#00a991` y el segundo del Mundial `#d9603b`.
+  - Secciones: cifras, "La historia" (línea de tiempo de Bolonia 2006 a 2026, con fotos de F4, Fórmula Regional, F2, su debut y su primera victoria), récords, la balanza, carrera a carrera (con Russell como referencia), momentos, "Campeón" (México), lo que significa, radios y galería.
+  - La balanza mide la ventaja sobre **el segundo del Mundial en cada ronda**, sea quien sea (Russell, Hamilton o Verstappen): `getFieldLead` de `duel.ts`, y `GapChart` admite `bName` por punto. La corona de `DuelRaceGrid` usa ese mismo dato con `lead`.
+  - 11 radios en `src/data/antonelli2026-radios.json` (la primera tras la meta en Canadá, Spa, Monza, Madrid, Austin, México y Catar). OpenF1 no tiene radios de las primeras carreras de 2026.
+  - Fotos de Commons: Lukas Raich, Steffen Prößdorf, Jen Ross, Liauzh, Gzzz y Martin Lee. Textos en `src/content/antonelli2026.ts`.
 - Duelos: `src/lib/duel.ts` (`getDuel(temporada, idA, idB, { bestOf })`) calcula el duelo de dos pilotos cualquiera, con descartes si los hubo. Las páginas comparten `src/components/special/DuelParts.tsx`: parrilla carrera a carrera, momentos, cara a cara, tarjetas y radios.
   - El tema (`DuelTheme`) lleva la temporada, los dos pilotos con su código y color, el acento y el fondo.
   - Con protagonista (`me: "a" | "b"`) la página se cuenta desde su lado; sin él es neutral.
@@ -86,13 +93,14 @@ Todo pasa por `src/lib/media.ts`: fotos, coches, logos y retratos de cuerpo ente
 - Timing en tiempo real: suscripción de OpenF1 + credenciales en Vercel.
 - Foto de las 10 victorias seguidas en Monza: solo si el usuario aporta una imagen con permiso de uso.
 - Perfiles de pilotos (`src/content/drivers.ts`, es/en):
+  - El de Antonelli ya dice que es campeón de 2026.
   - Hechos: los 22 de la parrilla de 2026, los 31 campeones históricos (9 oct 2026) y 65 pilotos destacados sin título (14 oct 2026), de Froilán González a Nyck de Vries. Son 118 perfiles en total.
   - Los lugares de nacimiento se comprobaron con Wikidata.
   - En 2026 Hadjar se perdió tres carreras (rondas 12–14) por lesión: Lawson subió a Red Bull y Tsunoda corrió con Racing Bulls. Está en los perfiles de Lawson y Tsunoda.
   - Siguiente paso posible: pilotos recientes con menos recorrido (Sargeant, Doohan, Mazepin, Latifi, Giovinazzi, Vandoorne…) o perfiles de los equipos que aún no tienen historia.
   - La ficha muestra el perfil y una tarjeta de hitos (lugar de nacimiento, debut, primer podio, primera victoria y primera pole). Los hitos se calculan de los resultados, así que salen para cualquier piloto aunque no tenga perfil.
   - Como en los equipos, solo hechos cerrados, comprobados con la API: nada de cifras que caduquen.
-- Cuando termine 2026, regenerar los archivos de `src/data` con ese año:
+- **2026 ya terminó** (Abu Dabi, 6 dic): toca regenerar los archivos de `src/data` con ese año:
   - `node scripts/build-champions.mjs`
   - `build-drivers.mjs 2026`, `build-teams.mjs 2026`, `build-races.mjs 2026` y `build-standings.mjs 2026`
   - Mientras tanto, las temporadas posteriores al archivo se piden a la API.

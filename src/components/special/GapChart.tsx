@@ -9,6 +9,8 @@ export type GapPoint = {
   /** Puntos acumulados de cada piloto tras la ronda. */
   a: number;
   b: number;
+  /** Nombre del piloto B en esta ronda, si cambia a lo largo del año (p. ej. el segundo del Mundial). */
+  bName?: string;
 };
 
 type Props = {
@@ -82,7 +84,8 @@ export function GapChart({ points, locale, a, b, labels, highlight = [], surface
               const color = gap > 0 ? a.color : b.color;
               const height = (Math.abs(gap) / range) * 100;
               const align = i < 3 ? "left-0" : i > points.length - 4 ? "right-0" : "left-1/2 -translate-x-1/2";
-              const label = `${labels.round} ${p.round} · ${p.label}: ${a.name} ${nf.format(p.a)}, ${b.name} ${nf.format(p.b)} (${signed(gap)})`;
+              const bName = p.bName ?? b.name;
+              const label = `${labels.round} ${p.round} · ${p.label}: ${a.name} ${nf.format(p.a)}, ${bName} ${nf.format(p.b)} (${signed(gap)})`;
               return (
                 <li key={p.round} className="relative">
                   <Link href={p.href} aria-label={label} className="group absolute inset-0 block rounded-sm outline-offset-2 hover:bg-white/[0.04]">
@@ -130,11 +133,11 @@ export function GapChart({ points, locale, a, b, labels, highlight = [], surface
                         <span className="num ml-auto pl-3 text-ink">{nf.format(p.a)}</span>
                       </span>
                       <span className="flex items-center gap-1.5 text-ink-2">
-                        <span className="h-2 w-2 rounded-sm" style={{ background: b.color }} /> {b.name}{" "}
+                        <span className="h-2 w-2 rounded-sm" style={{ background: b.color }} /> {bName}{" "}
                         <span className="num ml-auto pl-3 text-ink">{nf.format(p.b)}</span>
                       </span>
                       <span className="mt-1 block border-t border-white/10 pt-1 text-ink-3">
-                        {gap === 0 ? labels.tie : `${gap > 0 ? a.name : b.name} ${signed(Math.abs(gap))}`}
+                        {gap === 0 ? labels.tie : `${gap > 0 ? a.name : bName} ${signed(Math.abs(gap))}`}
                       </span>
                     </span>
                   </Link>
@@ -169,6 +172,7 @@ export function GapChart({ points, locale, a, b, labels, highlight = [], surface
                 <th className="py-1 pr-3 font-medium">{labels.gp}</th>
                 <th className="py-1 pr-3 text-right font-medium">{a.name}</th>
                 <th className="py-1 pr-3 text-right font-medium">{b.name}</th>
+                {points.some((p) => p.bName) && <th className="py-1 pr-3 font-medium" />}
                 <th className="py-1 text-right font-medium">{labels.gap}</th>
               </tr>
             </thead>
@@ -179,6 +183,7 @@ export function GapChart({ points, locale, a, b, labels, highlight = [], surface
                   <td className="py-1 pr-3">{p.label}</td>
                   <td className="num py-1 pr-3 text-right">{nf.format(p.a)}</td>
                   <td className="num py-1 pr-3 text-right">{nf.format(p.b)}</td>
+                  {points.some((x) => x.bName) && <td className="py-1 pr-3 text-ink-3">{p.bName}</td>}
                   <td className="num py-1 text-right">{signed(p.a - p.b)}</td>
                 </tr>
               ))}

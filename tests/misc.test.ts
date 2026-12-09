@@ -4,7 +4,7 @@ import { deltaE, distinctPair } from "@/lib/color";
 import { headToHead, roundByRound, seasonStats } from "@/lib/compare";
 import { activeIn, gapYears, lapTime, parseLapTime } from "@/lib/format";
 import { isPole } from "@/lib/poles";
-import { buildDuel } from "@/lib/duel";
+import { buildDuel, buildFieldLead } from "@/lib/duel";
 import radios2021 from "@/data/duel2021-radios.json";
 import { commonsSrcSet } from "@/lib/api/wikimedia";
 import { driverFinals, teamFinals } from "@/lib/standings";
@@ -130,6 +130,20 @@ describe("duelos", () => {
     const tie = buildDuel([season[0], race("2", [["max_verstappen", "1", "25"], ["hamilton", "3", "18"]])], [], "max_verstappen", "hamilton");
     expect(tie.rounds.map((r) => r.gap)).toEqual([-7, 0]);
     expect(tie.leadChanges).toBe(0);
+  });
+
+  it("calcula el margen del campeón sobre el segundo, sea quien sea en cada ronda", () => {
+    const races = [
+      race("1", [["russell", "1", "25"], ["antonelli", "2", "18"], ["hamilton", "3", "15"]]),
+      race("2", [["antonelli", "1", "25"], ["hamilton", "2", "18"], ["russell", "R", "0"]]),
+    ];
+    const sprints = [race("2", [["hamilton", "1", "8"]], "SprintResults")];
+    const lead = buildFieldLead(races, sprints, "antonelli");
+    // Tras la 1.ª manda Russell; tras la 2.ª el segundo ya es Hamilton (15 + 18 + 8 del sprint)
+    expect(lead.map((l) => [l.me, l.rival, l.rivalId])).toEqual([
+      [18, 25, "russell"],
+      [43, 41, "hamilton"],
+    ]);
   });
 
   it("con descartes solo cuentan los mejores resultados", () => {

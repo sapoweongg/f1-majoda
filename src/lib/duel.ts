@@ -125,6 +125,38 @@ export function buildDuel(results: Race[], sprints: Race[], aId: string, bId: st
 
 export type Duel = ReturnType<typeof buildDuel>;
 
+/** Margen de un piloto sobre el mejor de los demás tras una ronda (positivo: lidera el Mundial). */
+export type FieldLead = { round: number; raceName: string; me: number; rival: number; rivalId: string; rivalName: string };
+
+/**
+ * Para las páginas de un campeón: sus puntos y los del segundo del Mundial tras cada ronda, sea quien
+ * sea ese segundo en cada momento (sin descartes; para temporadas antiguas habría que añadirlos).
+ */
+export function buildFieldLead(results: Race[], sprints: Race[], driverId: string): FieldLead[] {
+  const points = new Map<string, number>();
+  const names = new Map<string, string>();
+  const add = (rows: Race["Results"]) => {
+    for (const r of rows ?? []) {
+      points.set(r.Driver.driverId, (points.get(r.Driver.driverId) ?? 0) + (Number(r.points) || 0));
+      names.set(r.Driver.driverId, r.Driver.familyName);
+    }
+  };
+  const out: FieldLead[] = [];
+  for (const race of [...results].sort((x, y) => Number(x.round) - Number(y.round))) {
+    add(race.Results);
+    add(sprints.find((s) => s.round === race.round)?.SprintResults);
+    const me = points.get(driverId) ?? 0;
+    const [rivalId, rival] = [...points].filter(([id]) => id !== driverId).sort((x, y) => y[1] - x[1])[0] ?? ["", 0];
+    out.push({ round: Number(race.round), raceName: race.raceName, me, rival, rivalId, rivalName: names.get(rivalId) ?? "" });
+  }
+  return out;
+}
+
+export async function getFieldLead(season: number, driverId: string): Promise<FieldLead[]> {
+  const [results, sprints] = await Promise.all([getSeasonResults(season), getSeasonSprints(season)]);
+  return buildFieldLead(results, sprints, driverId);
+}
+
 export async function getDuel(season: number, aId: string, bId: string, opts: DuelOptions = {}): Promise<Duel> {
   const [results, sprints] = await Promise.all([getSeasonResults(season), getSeasonSprints(season)]);
   return buildDuel(results, sprints, aId, bId, opts);

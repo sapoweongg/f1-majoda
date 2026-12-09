@@ -1,9 +1,9 @@
 import "server-only";
-import { cachedJson, createThrottle } from "./fetcher";
+import { USER_AGENT, cachedJson, createThrottle } from "./fetcher";
 
 // Fotos libres (Wikimedia Commons) de la página de Wikipedia que enlaza Jolpica.
 // Wikimedia exige un User-Agent descriptivo y pide agrupar consultas: pedimos hasta 50 títulos a la vez.
-const headers = () => ({ "user-agent": "F1Majoda/1.0 (sitio de fans sin fines comerciales)" });
+const headers = () => ({ "user-agent": USER_AGENT });
 const throttle = createThrottle(4);
 const TTL = 30 * 86400;
 

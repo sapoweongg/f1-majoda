@@ -32,12 +32,18 @@ type Options = {
   headers?: () => Promise<Record<string, string>> | Record<string, string>;
 };
 
+/**
+ * User-Agent propio para todas las APIs: con el de Node por defecto ("node") Jolpica ha llegado a
+ * responder 403. Cada API puede cambiarlo con `headers`.
+ */
+export const USER_AGENT = "F1Majoda/1.0 (sitio de fans sin fines comerciales)";
+
 async function rawJson<T>(url: string, opts: Options): Promise<T> {
   for (let attempt = 0; ; attempt++) {
     await opts.throttle?.();
     const res = await fetch(url, {
       cache: "no-store",
-      headers: { accept: "application/json", ...(await opts.headers?.()) },
+      headers: { accept: "application/json", "user-agent": USER_AGENT, ...(await opts.headers?.()) },
     });
     if (res.ok) return (await res.json()) as T;
     // 429 = límite alcanzado; 5xx = fallo temporal. Reintentamos con espera creciente.
