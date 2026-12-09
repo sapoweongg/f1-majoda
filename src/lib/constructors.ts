@@ -1,6 +1,7 @@
 import "server-only";
 import data from "@/data/teams.json";
 import { getConstructorStandings, type ConstructorStanding } from "./api/jolpica";
+import { isSeasonFinished } from "./champions";
 import { safe } from "./safe";
 import { teamFamily } from "./teams";
 
@@ -72,7 +73,7 @@ export async function getTeamIndex(current: number): Promise<TeamIndexEntry[]> {
   let list = STATIC;
   for (let season = data.through + 1; season <= current; season++) {
     const { standings } = await safe(getConstructorStandings(season), { round: 0, standings: [] });
-    list = addTeamSeason(list, season, standings, season < current);
+    list = addTeamSeason(list, season, standings, season < current || (await isSeasonFinished(season)));
   }
   return mergeFamilies(list);
 }

@@ -1,6 +1,7 @@
 import "server-only";
 import data from "@/data/drivers.json";
 import { getDriverStandings, type DriverStanding } from "./api/jolpica";
+import { isSeasonFinished } from "./champions";
 import { safe } from "./safe";
 import { driverFinals, STANDINGS_THROUGH } from "./standings";
 
@@ -77,7 +78,7 @@ export async function getDriverIndex(current: number): Promise<DriverIndexEntry[
   let list = data.drivers as DriverIndexEntry[];
   for (let season = data.through + 1; season <= current; season++) {
     const { standings } = await safe(getDriverStandings(season), { round: 0, standings: [] });
-    list = addSeason(list, season, standings, season < current);
+    list = addSeason(list, season, standings, season < current || (await isSeasonFinished(season)));
   }
   return list;
 }

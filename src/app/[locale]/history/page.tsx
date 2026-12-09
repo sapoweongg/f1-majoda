@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import championsData from "@/data/champions.json";
 import { Link } from "@/i18n/navigation";
-import { getConstructorStandings, getCurrentSeason, getDriverStandings, type Driver } from "@/lib/api/jolpica";
+import type { Driver } from "@/lib/api/jolpica";
+import { getRecentSeasons, STATIC_CHAMPIONS, type Champion } from "@/lib/champions";
 import { nationalityToIso } from "@/lib/countries";
 import { getDriverPhotos } from "@/lib/photos";
 import { safe } from "@/lib/safe";
@@ -18,23 +18,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/history"
   return { title: t("title") };
 }
 
-type Champ = {
-  season: number;
-  driver: {
-    driverId: string;
-    givenName: string;
-    familyName: string;
-    nationality: string;
-    code: string | null;
-    url: string;
-    constructorId: string;
-    constructorName: string;
-    points: number;
-    wins: number;
-  } | null;
-  constructor: { constructorId: string; name: string; nationality: string; points: number; wins: number } | null;
-};
-const champions = championsData as Champ[];
+type Champ = Champion;
 
 export default async function HistoryPage({ params }: PageProps<"/[locale]/history">) {
   const { locale } = await params;
@@ -42,45 +26,12 @@ export default async function HistoryPage({ params }: PageProps<"/[locale]/histo
   const t = await getTranslations("history");
   const tc = await getTranslations("common");
 
-  const current = await safe(getCurrentSeason(), new Date().getUTCFullYear());
-  const lastStatic = champions.at(-1)?.season ?? 2025;
-  // Temporadas posteriores al archivo estático: líder actual "en curso"
-  const extra: (Champ & { live: true })[] = [];
-  for (let season = lastStatic + 1; season <= current; season++) {
-    const [ds, cs] = await Promise.all([
-      safe(getDriverStandings(season), { round: 0, standings: [] }),
-      safe(getConstructorStandings(season), { round: 0, standings: [] }),
-    ]);
-    const d = ds.standings[0];
-    const c = cs.standings[0];
-    if (!d) continue;
-    extra.push({
-      season,
-      live: true,
-      driver: {
-        driverId: d.Driver.driverId,
-        givenName: d.Driver.givenName,
-        familyName: d.Driver.familyName,
-        nationality: d.Driver.nationality ?? "",
-        code: d.Driver.code ?? null,
-        url: d.Driver.url ?? "",
-        constructorId: d.Constructors.at(-1)?.constructorId ?? "",
-        constructorName: d.Constructors.at(-1)?.name ?? "",
-        points: Number(d.points),
-        wins: Number(d.wins),
-      },
-      constructor: c
-        ? {
-            constructorId: c.Constructor.constructorId,
-            name: c.Constructor.name,
-            nationality: c.Constructor.nationality ?? "",
-            points: Number(c.points),
-            wins: Number(c.wins),
-          }
-        : null,
-    });
-  }
-  const rows: (Champ & { live?: boolean })[] = [...extra.reverse(), ...[...champions].reverse()];
+  // Temporadas posteriores al archivo: el campeón si ya terminó; si no, el líder "en curso"
+  const recent = await getRecentSeasons();
+  const champions: Champ[] = [...STATIC_CHAMPIONS, ...recent.filter((r) => r.finished)];
+  const live = recent.filter((r) => !r.finished).map((r) => ({ ...r, live: true }));
+  const rows: (Champ & { live?: boolean })[] = [...live.reverse(), ...[...champions].reverse()];
+  const current = rows[0]?.season ?? new Date().getUTCFullYear();
 
   // Ranking de títulos (solo temporadas cerradas)
   const titles = new Map<string, { driver: NonNullable<Champ["driver"]>; seasons: number[] }>();

@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { teamStory } from "@/content/teams";
-import champions from "@/data/champions.json";
 import {
   getConstructor,
   getConstructorDrivers,
@@ -13,6 +12,7 @@ import {
   getCurrentSeason,
   type Driver,
 } from "@/lib/api/jolpica";
+import { getChampions } from "@/lib/champions";
 import { serverNow } from "@/lib/clock";
 import { familyExtras } from "@/lib/constructors";
 import { num, yearSpan } from "@/lib/format";
@@ -71,7 +71,7 @@ export default async function TeamPage({ params }: PageProps<"/[locale]/teams/[c
   const story = teamStory(constructorId, locale);
   // Los chasis-motor de los años 50-70 ("lotus-climax") cuentan como su equipo
   const family = teamFamily(constructorId);
-  const titles = champions
+  const titles = (await getChampions())
     .filter((c) => c.constructor && teamFamily(c.constructor.constructorId) === family)
     .map((c) => c.season);
   const wins = apiWins + familyExtras(constructorId).wins;

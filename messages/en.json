@@ -225,6 +225,8 @@
     "careerPoints": "Career points",
     "bySeason": "Season by season",
     "bornIn": "Born {date}",
+    "died": "Died {date}, aged {age}",
+    "diedYear": "Died in {year}",
     "number": "Number",
     "finalPosition": "Final position",
     "team": "Team",

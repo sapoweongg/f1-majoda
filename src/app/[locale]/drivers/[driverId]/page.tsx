@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Users } from "lucide-react";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
-import champions from "@/data/champions.json";
 import { Link } from "@/i18n/navigation";
 import { driverStory } from "@/content/drivers";
+import { getChampions } from "@/lib/champions";
+import { deathDate } from "@/lib/deaths";
 import { getDriver, getDriverCareerResults, getDriverCareerSprints, getDriverSeasonStanding, type Race } from "@/lib/api/jolpica";
 import { nationalityToIso } from "@/lib/countries";
 import { age, cn, num } from "@/lib/format";
@@ -46,9 +47,10 @@ export default async function DriverPage({ params }: PageProps<"/[locale]/driver
   const tc = await getTranslations("common");
   const format = await getFormatter();
 
-  const [results, sprints] = await Promise.all([
+  const [results, sprints, champions] = await Promise.all([
     safe(getDriverCareerResults(driverId), []),
     safe(getDriverCareerSprints(driverId), []),
+    getChampions(),
   ]);
   const poles = results.filter((race) => isPole(race, driverId)).length;
 
@@ -123,7 +125,16 @@ export default async function DriverPage({ params }: PageProps<"/[locale]/driver
   const lastTeam = seasons[0]?.teams.at(-1);
   const style = teamStyle(lastTeam?.id);
   const maxPts = Math.max(1, ...seasons.map((s) => s.points));
-  const yearsOld = age(driver.dateOfBirth);
+  // Fallecidos: fecha y edad al morir. Sin fecha conocida, una edad de 100 años o más no se muestra
+  // (sería un piloto fallecido al que le falta el dato, no uno vivo).
+  const died = deathDate(driverId);
+  const lived = died?.length === 10 ? age(driver.dateOfBirth, new Date(died)) : undefined;
+  const yearsOld = died ? undefined : age(driver.dateOfBirth);
+  const deathText = died
+    ? lived !== undefined
+      ? t("died", { date: format.dateTime(new Date(died), { dateStyle: "long", timeZone: "UTC" }), age: lived })
+      : t("diedYear", { year: died.slice(0, 4) })
+    : "";
 
   return (
     <div className="space-y-10">
@@ -151,8 +162,9 @@ export default async function DriverPage({ params }: PageProps<"/[locale]/driver
               <h1 className="display text-6xl uppercase sm:text-8xl">{driver.familyName}</h1>
             </div>
             <p className="text-sm text-white/70">
-              {driver.dateOfBirth && t("bornIn", { date: format.dateTime(new Date(driver.dateOfBirth), { dateStyle: "long" }) })}
-              {yearsOld ? ` · ${tc("age", { age: yearsOld })}` : ""}
+              {driver.dateOfBirth && t("bornIn", { date: format.dateTime(new Date(driver.dateOfBirth), { dateStyle: "long", timeZone: "UTC" }) })}
+              {yearsOld && yearsOld < 100 ? ` · ${tc("age", { age: yearsOld })}` : ""}
+              {deathText ? ` · ${deathText}` : ""}
               {driver.permanentNumber ? ` · ${t("number")} ${driver.permanentNumber}` : ""}
             </p>
             <Link

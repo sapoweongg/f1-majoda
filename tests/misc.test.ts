@@ -5,6 +5,8 @@ import { headToHead, roundByRound, seasonStats } from "@/lib/compare";
 import { activeIn, gapYears, lapTime, parseLapTime } from "@/lib/format";
 import { isPole } from "@/lib/poles";
 import { buildDuel, buildFieldLead } from "@/lib/duel";
+import { seasonFinished } from "@/lib/champions";
+import deaths from "@/data/deaths.json";
 import radios2021 from "@/data/duel2021-radios.json";
 import { commonsSrcSet } from "@/lib/api/wikimedia";
 import { driverFinals, teamFinals } from "@/lib/standings";
@@ -521,5 +523,38 @@ describe("perfiles de pilotos", () => {
       expect(en?.text.length, id).toBe(es?.text.length);
     }
     expect(driverStory("gilles_villeneuve", "en")?.born).toBe("Saint-Jean-sur-Richelieu, Canada");
+  });
+});
+
+describe("campeones y temporadas terminadas", () => {
+  it("una temporada termina cuando la clasificación incluye la última carrera", () => {
+    expect(seasonFinished(23, 23)).toBe(true);
+    expect(seasonFinished(23, 19)).toBe(false);
+    expect(seasonFinished(0, 0)).toBe(false); // sin calendario todavía
+  });
+
+  it("el archivo de campeones llega a 2026 con Antonelli y Mercedes", () => {
+    const last = champions.at(-1);
+    expect(last?.season).toBe(2026);
+    expect(last?.driver?.driverId).toBe("antonelli");
+    expect(last?.constructor?.constructorId).toBe("mercedes");
+  });
+});
+
+describe("fechas de fallecimiento", () => {
+  const all = deaths as Record<string, string>;
+
+  it("tienen formato de fecha o de año", () => {
+    for (const [id, date] of Object.entries(all)) expect(date, id).toMatch(/^\d{4}(-\d{2}-\d{2})?$/);
+  });
+
+  it("incluye a los pilotos de enlaces a desambiguaciones y no a los vivos", () => {
+    expect(all.senna).toBe("1994-05-01");
+    expect(all.fangio).toBe("1995-07-17");
+    // En Jolpica, "Jean Lucas" y "Georges Berger" enlazan a páginas de desambiguación
+    expect(all.lucas).toBe("2003-09-27");
+    expect(all.georges_berger).toBe("1967-08-23");
+    expect(all.ecclestone).toBeUndefined();
+    expect(all.max_verstappen).toBeUndefined();
   });
 });

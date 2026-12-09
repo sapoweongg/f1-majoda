@@ -1622,5 +1622,27 @@
    "points": 833,
    "wins": 14
   }
+ },
+ {
+  "season": 2026,
+  "driver": {
+   "driverId": "antonelli",
+   "givenName": "Andrea Kimi",
+   "familyName": "Antonelli",
+   "nationality": "Italian",
+   "code": "ANT",
+   "url": "https://en.wikipedia.org/wiki/Andrea_Kimi_Antonelli",
+   "constructorId": "mercedes",
+   "constructorName": "Mercedes",
+   "points": 442,
+   "wins": 10
+  },
+  "constructor": {
+   "constructorId": "mercedes",
+   "name": "Mercedes",
+   "nationality": "German",
+   "points": 736,
+   "wins": 13
+  }
  }
 ]

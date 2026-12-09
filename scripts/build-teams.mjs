@@ -5,12 +5,14 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 
 const BASE = "https://api.jolpi.ca/ergast/f1";
+// Jolpica responde 403 al User-Agent por defecto de Node ("node")
+const HEADERS = { "user-agent": "F1Majoda/1.0 (sitio de fans sin fines comerciales)" };
 const last = Number(process.argv[2] ?? new Date().getFullYear() - 1);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function get(path) {
   for (let attempt = 0; attempt < 5; attempt++) {
-    const res = await fetch(`${BASE}${path}`);
+    const res = await fetch(`${BASE}${path}`, { headers: HEADERS });
     if (res.ok) return res.json();
     await sleep(3000 * (attempt + 1));
   }

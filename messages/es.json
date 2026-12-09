@@ -225,6 +225,8 @@
     "careerPoints": "Puntos en su carrera",
     "bySeason": "Temporada a temporada",
     "bornIn": "Nacido el {date}",
+    "died": "Falleció el {date}, a los {age} años",
+    "diedYear": "Falleció en {year}",
     "number": "Dorsal",
     "finalPosition": "Posición final",
     "team": "Equipo",
