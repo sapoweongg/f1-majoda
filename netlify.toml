@@ -1,0 +1,7 @@
+# Netlify detecta Next.js solo. URL es la dirección pública del sitio (la usa src/lib/site.ts).
+[build]
+  command = "NEXT_PUBLIC_SITE_URL=$URL npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "24"
