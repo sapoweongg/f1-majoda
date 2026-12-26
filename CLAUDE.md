@@ -85,6 +85,13 @@ Todo pasa por `src/lib/media.ts`: fotos, coches, logos y retratos de cuerpo ente
 - **`/parc-ferme`**: easter egg **secreto**. Carta romántica para María José ("Mi campeonato más importante"), solo enlazada desde el **2025** de la ficha de Max, que se ve igual que los demás años. Incluye el recuerdo del martes 29 de septiembre en el noveno piso, la firma "Tu foquita 🦭 / tu corazón, siempre" (así le dice ella) y una posdata de F1. Ella le dice a él "mi corazón" o "foquita"; él a ella "pollito". Reglas: no aparece en el sitemap, `noindex`, y **los commits que la toquen llevan mensajes neutros** (p. ej. "Pequeñas mejoras de estilo").
 - El footer dice, en texto pequeño: "proyecto dedicado a ti mj".
 
+## Rastreadores y consumo (26 dic 2026)
+
+- Vercel pausó la web el 21 de diciembre por pasar las 4 h de CPU del plan gratis. La causa fue `meta-externalagent` (IA de Meta): ~35.000 peticiones al día siguiendo los enlaces de combinaciones de pilotos en `?tab=laps`.
+- `src/lib/bots.ts` tiene la lista de bots bloqueados; `src/proxy.ts` les responde 403 y `robots.ts` les cierra el paso. **No** bloquear `facebookexternalhit`: genera la vista previa en WhatsApp.
+- Regla: lo que cambie filtros con muchas combinaciones va con **botones**, no con `<Link>` (ver `DriverToggles`).
+- Mientras tanto también se publica en Netlify (`netlify.toml`). Su plan gratis da 300 créditos al mes y cada publicación gasta 15: mejor juntar cambios antes de subir a `main`.
+
 ## Convenciones
 
 - Componentes de servidor por defecto; los cliente llevan `"use client"`. No pasar funciones a componentes cliente (p. ej. `LineSeriesChart` recibe `format="laptime"`, no una función).
