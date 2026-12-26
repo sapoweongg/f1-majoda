@@ -204,19 +204,12 @@ export default async function RacePage({
         label: r.Driver.code ?? r.Driver.familyName,
         color: teamColor(r.Constructor.constructorId),
       }));
-      const q = (key: "d" | "p", ids: string[]) => {
-        const params = new URLSearchParams({ tab: "laps" });
-        const d = key === "d" ? ids : selected;
-        const pp = key === "p" ? ids : posIds;
-        params.set("d", d.join(","));
-        params.set("p", pp.join(","));
-        return `${base}?${params.toString()}`;
-      };
+      const query = { tab: "laps", d: selected.join(","), p: posIds.join(",") };
       body = (
         <div className="space-y-6">
           <GlassCard>
             <SectionHeader title={t("lapTimes")} />
-            <DriverToggles drivers={toggles} selected={selected} hrefFor={(ids) => q("d", ids)} />
+            <DriverToggles drivers={toggles} selected={selected} base={base} query={query} param="d" />
             <LineSeriesChart
               labels={labels}
               fullLabels={labels.map((l) => `${t("lap")} ${l}`)}
@@ -230,7 +223,7 @@ export default async function RacePage({
           </GlassCard>
           <GlassCard>
             <SectionHeader title={t("positions")} />
-            <DriverToggles drivers={toggles} selected={posIds} hrefFor={(ids) => q("p", ids)} />
+            <DriverToggles drivers={toggles} selected={posIds} base={base} query={query} param="p" />
             <LineSeriesChart
               labels={labels}
               fullLabels={labels.map((l) => `${t("lap")} ${l}`)}
